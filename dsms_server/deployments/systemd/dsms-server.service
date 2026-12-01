@@ -1,0 +1,25 @@
+[Unit]
+Description=DSMS Server (Distributed Scheduling Management System)
+After=network.target mysql.service tdengine.service redis.service
+Wants=mysql.service tdengine.service redis.service
+
+[Service]
+Type=simple
+User=dsms
+Group=dsms
+WorkingDirectory=/opt/dsms
+ExecStart=/opt/dsms/bin/dsms-server -config /opt/dsms/configs/config.yaml
+EnvironmentFile=/opt/dsms/configs/.env
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65536
+
+# 安全加固
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/dsms /data/dsms /var/log/dsms
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

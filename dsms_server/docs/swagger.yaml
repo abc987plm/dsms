@@ -1,0 +1,3195 @@
+basePath: /api/v1
+definitions:
+  dsms-server_internal_model.Server:
+    properties:
+      approved_at:
+        type: string
+      approved_by:
+        type: integer
+      arch:
+        type: string
+      client_version:
+        type: string
+      cpu_cores:
+        type: integer
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      disk_total_gb:
+        type: integer
+      group_id:
+        type: integer
+      hostname:
+        type: string
+      id:
+        type: integer
+      ip:
+        type: string
+      last_heartbeat_at:
+        type: string
+      mac:
+        type: string
+      mem_total_mb:
+        type: integer
+      os_info:
+        type: string
+      registered_at:
+        type: string
+      server_id:
+        type: string
+      status:
+        description: 1启用 0禁用
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  dsms-server_internal_model.ServerStatusRedis:
+    properties:
+      cpu_usage:
+        type: number
+      disk_usage:
+        type: number
+      group_id:
+        type: integer
+      hostname:
+        type: string
+      last_beat_ts:
+        type: integer
+      load_status:
+        type: string
+      mem_usage:
+        type: number
+      server_id:
+        type: string
+      status:
+        description: online/offline
+        type: string
+      task_id:
+        type: string
+    type: object
+  dsms-server_internal_model.Task:
+    properties:
+      args:
+        description: JSON 数组字符串，如 ["-mem","45"]
+        type: string
+      cpu_max:
+        type: integer
+      cpu_min:
+        type: integer
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      description:
+        type: string
+      duration:
+        description: 秒
+        type: integer
+      env:
+        description: JSON 对象字符串，如 {"KEY":"VALUE"}
+        type: string
+      id:
+        type: integer
+      mem_max:
+        type: integer
+      mem_min:
+        type: integer
+      package_id:
+        type: integer
+      process_name:
+        type: string
+      run_end:
+        description: 每日运行结束时间 "HH:MM"，空=全天
+        type: string
+      run_start:
+        description: 每日运行开始时间 "HH:MM"，空=全天
+        type: string
+      status:
+        description: 1启用 0禁用 2暂停
+        type: integer
+      task_id:
+        type: string
+      task_name:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dsms-server_internal_model.User:
+    properties:
+      created_at:
+        type: string
+      deleted_at:
+        $ref: '#/definitions/gorm.DeletedAt'
+      email:
+        type: string
+      id:
+        type: integer
+      last_login_at:
+        type: string
+      must_change_pwd:
+        type: integer
+      status:
+        description: 1启用 0禁用
+        type: integer
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  dsms-server_internal_model.UserInfo:
+    properties:
+      group_ids:
+        items:
+          type: integer
+        type: array
+      permissions:
+        items:
+          type: string
+        type: array
+      roles:
+        items:
+          type: string
+        type: array
+      user:
+        $ref: '#/definitions/dsms-server_internal_model.User'
+    type: object
+  dsms-server_internal_pkg_response.PageData:
+    properties:
+      items: {}
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dsms-server_internal_pkg_response.Response:
+    properties:
+      code:
+        type: string
+      data: {}
+      message:
+        type: string
+      request_id:
+        type: string
+    type: object
+  dsms-server_internal_service.BatchOperationFailure:
+    properties:
+      error:
+        type: string
+      id:
+        type: integer
+    type: object
+  dsms-server_internal_service.BatchOperationResult:
+    properties:
+      errors:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.BatchOperationFailure'
+        type: array
+      failed:
+        type: integer
+      succeeded:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dsms-server_internal_service.BatchSetGroupFailure:
+    properties:
+      error:
+        type: string
+      server_id:
+        type: string
+    type: object
+  dsms-server_internal_service.BatchSetGroupResult:
+    properties:
+      errors:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.BatchSetGroupFailure'
+        type: array
+      failed:
+        type: integer
+      succeeded:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dsms-server_internal_service.CreateBatchInstallRequest:
+    properties:
+      auto_approve:
+        type: integer
+      job_name:
+        maxLength: 128
+        minLength: 1
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.ImportRow'
+        maxItems: 1000
+        minItems: 1
+        type: array
+    required:
+    - job_name
+    - rows
+    type: object
+  dsms-server_internal_service.CreateRoleRequest:
+    properties:
+      description:
+        type: string
+      group_ids:
+        items:
+          type: integer
+        type: array
+      permission_ids:
+        items:
+          type: integer
+        type: array
+      role_name:
+        maxLength: 64
+        minLength: 2
+        type: string
+    required:
+    - role_name
+    type: object
+  dsms-server_internal_service.CreateServerRequest:
+    properties:
+      arch:
+        type: string
+      cpu_cores:
+        type: integer
+      description:
+        type: string
+      disk_total_gb:
+        type: integer
+      group_id:
+        type: integer
+      hostname:
+        maxLength: 128
+        minLength: 1
+        type: string
+      ip:
+        type: string
+      mac:
+        type: string
+      mem_total_mb:
+        type: integer
+      os_info:
+        type: string
+    required:
+    - hostname
+    type: object
+  dsms-server_internal_service.CreateTaskRequest:
+    properties:
+      args:
+        items:
+          type: string
+        type: array
+      cpu_max:
+        type: integer
+      cpu_min:
+        type: integer
+      description:
+        type: string
+      duration:
+        type: integer
+      env:
+        additionalProperties:
+          type: string
+        type: object
+      mem_max:
+        type: integer
+      mem_min:
+        type: integer
+      package_id:
+        type: integer
+      process_name:
+        maxLength: 64
+        minLength: 1
+        type: string
+      run_end:
+        description: RunEnd 每日运行结束时间 "HH:MM"
+        type: string
+      run_start:
+        description: RunStart 每日运行开始时间 "HH:MM"，与 RunEnd 同时为空表示全天运行
+        type: string
+      status:
+        description: Status 任务状态（0禁用/1启用/2暂停）
+        type: integer
+      task_name:
+        maxLength: 128
+        minLength: 1
+        type: string
+    required:
+    - process_name
+    - task_name
+    type: object
+  dsms-server_internal_service.CreateUserRequest:
+    properties:
+      email:
+        type: string
+      password:
+        maxLength: 64
+        minLength: 6
+        type: string
+      role_ids:
+        items:
+          type: integer
+        type: array
+      username:
+        maxLength: 64
+        minLength: 2
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  dsms-server_internal_service.GroupServerStat:
+    properties:
+      group_id:
+        type: integer
+      group_name:
+        type: string
+      online:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dsms-server_internal_service.GroupTrend:
+    properties:
+      group_id:
+        type: integer
+      group_name:
+        type: string
+      interval:
+        type: string
+      samples:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.TrendPoint'
+        type: array
+      server_count:
+        type: integer
+    type: object
+  dsms-server_internal_service.ImportPreview:
+    properties:
+      filename:
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.ImportPreviewRow'
+        type: array
+      total:
+        type: integer
+      valid_count:
+        type: integer
+    type: object
+  dsms-server_internal_service.ImportPreviewRow:
+    properties:
+      errors:
+        items:
+          type: string
+        type: array
+      has_password:
+        type: boolean
+      has_sudo_password:
+        type: boolean
+      hostname:
+        type: string
+      ip:
+        type: string
+      line_no:
+        type: integer
+      os_type:
+        type: string
+      password:
+        type: string
+      port:
+        type: integer
+      remote_user:
+        type: string
+      sudo_password:
+        type: string
+      valid:
+        type: boolean
+    type: object
+  dsms-server_internal_service.ImportRow:
+    properties:
+      hostname:
+        type: string
+      ip:
+        type: string
+      line_no:
+        type: integer
+      os_type:
+        type: string
+      password:
+        type: string
+      port:
+        type: integer
+      remote_user:
+        type: string
+      sudo_password:
+        type: string
+    type: object
+  dsms-server_internal_service.LoginRequest:
+    properties:
+      password:
+        maxLength: 128
+        minLength: 1
+        type: string
+      username:
+        maxLength: 64
+        minLength: 1
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  dsms-server_internal_service.LoginResult:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        description: access_token 有效期（秒）
+        type: integer
+      refresh_token:
+        type: string
+      token_type:
+        type: string
+      user_info:
+        $ref: '#/definitions/dsms-server_internal_model.UserInfo'
+    type: object
+  dsms-server_internal_service.MonitorOverview:
+    properties:
+      alert_by_severity:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      avg_cpu:
+        type: number
+      avg_disk:
+        type: number
+      avg_mem:
+        type: number
+      bound_tasks:
+        type: integer
+      disabled_servers:
+        type: integer
+      enabled_tasks:
+        type: integer
+      executing_servers:
+        type: integer
+      group_stats:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.GroupServerStat'
+        type: array
+      load_distribution:
+        additionalProperties:
+          format: int64
+          type: integer
+        type: object
+      offline_servers:
+        type: integer
+      online_servers:
+        type: integer
+      total_servers:
+        type: integer
+      total_tasks:
+        type: integer
+      unacked_alerts:
+        type: integer
+    type: object
+  dsms-server_internal_service.ServerDetail:
+    properties:
+      online:
+        type: boolean
+      realtime:
+        $ref: '#/definitions/dsms-server_internal_model.ServerStatusRedis'
+      server:
+        $ref: '#/definitions/dsms-server_internal_model.Server'
+      task:
+        $ref: '#/definitions/dsms-server_internal_service.TaskBrief'
+    type: object
+  dsms-server_internal_service.ServerRealtime:
+    properties:
+      cpu_usage:
+        type: number
+      disk_usage:
+        type: number
+      group_id:
+        type: integer
+      hostname:
+        type: string
+      last_beat_ts:
+        type: integer
+      load_status:
+        type: string
+      mem_usage:
+        type: number
+      server_id:
+        type: string
+      status:
+        type: string
+      task_id:
+        type: string
+    type: object
+  dsms-server_internal_service.ServerTrend:
+    properties:
+      hostname:
+        type: string
+      interval:
+        type: string
+      samples:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.TrendPoint'
+        type: array
+      server_id:
+        type: string
+    type: object
+  dsms-server_internal_service.TargetLog:
+    properties:
+      error_msg:
+        type: string
+      hostname:
+        type: string
+      job_id:
+        type: integer
+      log:
+        type: string
+      status:
+        type: string
+      target_id:
+        type: integer
+    type: object
+  dsms-server_internal_service.TaskBoundServer:
+    properties:
+      bound_at:
+        type: string
+      hostname:
+        type: string
+      ip:
+        type: string
+      online:
+        type: boolean
+      server_id:
+        type: string
+    type: object
+  dsms-server_internal_service.TaskBrief:
+    properties:
+      process_name:
+        type: string
+      status:
+        type: integer
+      task_id:
+        type: string
+      task_name:
+        type: string
+    type: object
+  dsms-server_internal_service.TaskDetail:
+    properties:
+      bound_servers:
+        items:
+          $ref: '#/definitions/dsms-server_internal_service.TaskBoundServer'
+        type: array
+      package_name:
+        type: string
+      package_os_arch:
+        description: linux-arm64/linux-amd64/windows-amd64，用于绑定服务器过滤
+        type: string
+      package_version:
+        type: string
+      task:
+        $ref: '#/definitions/dsms-server_internal_model.Task'
+    type: object
+  dsms-server_internal_service.TrendPoint:
+    properties:
+      cpu_avg:
+        type: number
+      cpu_max:
+        type: number
+      disk_avg:
+        type: number
+      disk_max:
+        type: number
+      load_1m:
+        type: number
+      mem_avg:
+        type: number
+      mem_max:
+        type: number
+      net_rx_sum:
+        type: integer
+      net_tx_sum:
+        type: integer
+      ts:
+        type: string
+    type: object
+  dsms-server_internal_service.UpdateRoleRequest:
+    properties:
+      description:
+        type: string
+      group_ids:
+        items:
+          type: integer
+        type: array
+      permission_ids:
+        items:
+          type: integer
+        type: array
+      role_name:
+        type: string
+    type: object
+  dsms-server_internal_service.UpdateServerRequest:
+    properties:
+      arch:
+        type: string
+      cpu_cores:
+        type: integer
+      description:
+        type: string
+      disk_total_gb:
+        type: integer
+      group_id:
+        type: integer
+      hostname:
+        type: string
+      ip:
+        type: string
+      mac:
+        type: string
+      mem_total_mb:
+        type: integer
+      os_info:
+        type: string
+      status:
+        description: 1启用 0禁用
+        type: integer
+    type: object
+  dsms-server_internal_service.UpdateTaskRequest:
+    properties:
+      args:
+        items:
+          type: string
+        type: array
+      cpu_max:
+        type: integer
+      cpu_min:
+        type: integer
+      description:
+        type: string
+      duration:
+        type: integer
+      env:
+        additionalProperties:
+          type: string
+        type: object
+      mem_max:
+        type: integer
+      mem_min:
+        type: integer
+      package_id:
+        type: integer
+      process_name:
+        type: string
+      run_end:
+        type: string
+      run_start:
+        type: string
+      status:
+        description: Status 任务状态（0禁用/1启用/2暂停）
+        type: integer
+      task_name:
+        type: string
+    type: object
+  dsms-server_internal_service.UpdateUserRequest:
+    properties:
+      email:
+        type: string
+      role_ids:
+        items:
+          type: integer
+        type: array
+      status:
+        description: 1启用 0禁用
+        type: integer
+    type: object
+  gorm.DeletedAt:
+    properties:
+      time:
+        type: string
+      valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: dev@dsms.local
+    name: DSMS Team
+  description: |-
+    分布式统一调度管理系统（DSMS）服务端 OpenAPI 文档。
+    ｜ **认证方式**：调用受保护接口需在请求头携带 `Authorization: Bearer <access_token>`（登录接口返回）。
+    ｜ **数据范围**：`group_ids` 为当前用户可见的服务器组范围，`[-1]` 表示全量（内置角色），空表示无任何组数据（最小权限）。
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: DSMS API
+  version: 1.0.0
+paths:
+  /admin/audit/logs:
+    get:
+      description: 分页查询审计日志（支持按操作/对象/用户/时间范围过滤；需 audit:view 权限）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 操作（如 CREATE user）
+        in: query
+        name: action
+        type: string
+      - description: 对象类型（user/role/server/task/package/config）
+        in: query
+        name: target_type
+        type: string
+      - description: 操作人用户名
+        in: query
+        name: username
+        type: string
+      - description: 起始时间（2006-01-02 15:04:05）
+        in: query
+        name: start_time
+        type: string
+      - description: 结束时间（2006-01-02 15:04:05）
+        in: query
+        name: end_time
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 审计日志
+      tags:
+      - 审计日志
+  /admin/auth/approvals:
+    get:
+      description: 查询客户端注册审批记录（需 auth:view 权限）
+      parameters:
+      - description: 状态（pending/approved/rejected，空为全部）
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 认证审批列表
+      tags:
+      - 认证
+  /admin/auth/approve:
+    post:
+      consumes:
+      - application/json
+      description: 审批通过客户端注册请求，生成 ServerID（需 auth:approve 权限）
+      parameters:
+      - description: 审批请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 审批记录不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 审批通过
+      tags:
+      - 认证
+  /admin/auth/approve-batch:
+    post:
+      consumes:
+      - application/json
+      description: 批量审批通过客户端注册请求，逐条生成 ServerID（需 auth:approve 权限）。单条失败不影响其余，返回成功/失败明细
+      parameters:
+      - description: 批量审批请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.BatchOperationResult'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量审批通过
+      tags:
+      - 认证
+  /admin/auth/change-password:
+    post:
+      consumes:
+      - application/json
+      description: 校验旧密码并设置新密码（满足密码策略；清除 must_change_pwd 标记）
+      parameters:
+      - description: 改密请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误/新密码不满足策略
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证或旧密码错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 修改密码
+      tags:
+      - 认证
+  /admin/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户名密码登录，返回 access_token（含数据范围 group_ids）与 refresh_token
+      parameters:
+      - description: 登录凭据
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.LoginResult'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 用户名或密码错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "423":
+          description: 账号锁定
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      summary: 管理员登录
+      tags:
+      - 认证
+  /admin/auth/logout:
+    post:
+      description: 将当前 access_token 加入黑名单
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 登出
+      tags:
+      - 认证
+  /admin/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 使用 refresh_token 换取新的 access_token（重新计算数据范围）
+      parameters:
+      - description: 刷新请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: refresh_token 无效或已过期
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      summary: 刷新访问令牌
+      tags:
+      - 认证
+  /admin/auth/reject:
+    post:
+      consumes:
+      - application/json
+      description: 驳回客户端注册请求（需 auth:approve 权限）
+      parameters:
+      - description: 驳回请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 审批记录不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 驳回注册
+      tags:
+      - 认证
+  /admin/auth/reject-batch:
+    post:
+      consumes:
+      - application/json
+      description: 批量驳回客户端注册请求（需 auth:approve 权限）。单条失败不影响其余，返回成功/失败明细
+      parameters:
+      - description: 批量驳回请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.BatchOperationResult'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量驳回注册
+      tags:
+      - 认证
+  /admin/auth/revoke:
+    post:
+      consumes:
+      - application/json
+      description: 吊销服务器 ServerID，客户端将无法再拉取任务（需 auth:approve 权限）
+      parameters:
+      - description: 吊销请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 吊销服务器认证
+      tags:
+      - 认证
+  /admin/installs:
+    get:
+      description: 分页查询批量安装任务（可按状态过滤）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 状态（pending/running/completed/partial/failed）
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量安装任务列表
+      tags:
+      - 批量安装
+    post:
+      consumes:
+      - application/json
+      description: 创建批量安装任务并异步执行（rows 来自导入预览数据回传，含密码；服务端 AES-256-GCM 加密落库，全终态后自动清除）
+      parameters:
+      - description: 任务信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.CreateBatchInstallRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data.job_id
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建批量安装任务
+      tags:
+      - 批量安装
+  /admin/installs/{id}:
+    delete:
+      description: 删除任务及其目标明细（仅终态任务可删，物理删除）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 任务仍在运行
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除批量安装任务
+      tags:
+      - 批量安装
+    get:
+      description: 查询任务详情及目标明细分页（?page&size&status）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 目标状态（pending/running/success/failed）
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量安装任务详情
+      tags:
+      - 批量安装
+  /admin/installs/{id}/targets/{tid}/log:
+    get:
+      description: 查询单个目标的安装执行日志
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 目标 ID
+        in: path
+        name: tid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.TargetLog'
+              type: object
+        "404":
+          description: 目标不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 安装目标日志
+      tags:
+      - 批量安装
+  /admin/installs/{id}/targets/{tid}/retry:
+    post:
+      description: 重试指定失败目标（仅 failed 可重试；任务密码已清除时提示重新导入）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 目标 ID
+        in: path
+        name: tid
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务/目标不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 状态不允许重试/密码已清除
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 重试安装目标
+      tags:
+      - 批量安装
+  /admin/installs/parse:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 上传 CSV/XLSX 服务器清单，返回逐行校验预览（密码不回传，仅 has_password 标志）
+      parameters:
+      - description: CSV/XLSX 文件（字段：主机名、操作系统、IP地址、远程端口、远程用户、用户密码、sudo密码）
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.ImportPreview'
+              type: object
+        "400":
+          description: 文件格式/内容错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 解析导入文件
+      tags:
+      - 批量安装
+  /admin/installs/template:
+    get:
+      description: 返回带 BOM 的 UTF-8 CSV 模板文件，含表头和示例行
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: CSV 文件
+          schema:
+            type: file
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 下载批量安装 CSV 模板
+      tags:
+      - 批量安装
+  /admin/monitor/alerts:
+    get:
+      description: 分页查询告警（数据范围按当前用户服务器组过滤）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 级别（critical/warning）
+        in: query
+        name: severity
+        type: string
+      - description: 确认状态（0/1）
+        in: query
+        name: acknowledged
+        type: string
+      - description: 按服务器过滤
+        in: query
+        name: server_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 告警列表
+      tags:
+      - 监控
+  /admin/monitor/alerts/{id}/ack:
+    post:
+      description: 确认告警（须在数据范围内）
+      parameters:
+      - description: 告警 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 告警不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 告警已确认
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 确认告警
+      tags:
+      - 监控
+  /admin/monitor/groups/{group_id}/trend:
+    get:
+      description: 查询服务器组（group_id=0 为全部服务器）指定时间窗口的聚合指标趋势（TDengine 降采样；数据范围按当前用户服务器组过滤）
+      parameters:
+      - description: 服务器组 ID（0=全部服务器）
+        in: path
+        name: group_id
+        required: true
+        type: integer
+      - default: 60
+        description: 回溯窗口（分钟）
+        in: query
+        name: minutes
+        type: integer
+      - default: 5m
+        description: 降采样粒度（1m/5m/15m/1h/1d）
+        in: query
+        name: interval
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.GroupTrend'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器组不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 服务器组指标趋势
+      tags:
+      - 监控
+  /admin/monitor/load-events:
+    get:
+      description: 查询服务器负载超阈值事件（数据范围按当前用户服务器组过滤）
+      parameters:
+      - description: 按服务器过滤（空则查询范围内全部）
+        in: query
+        name: server_id
+        type: string
+      - default: 60
+        description: 回溯窗口（分钟）
+        in: query
+        name: minutes
+        type: integer
+      - default: 100
+        description: 返回条数
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 负载事件列表
+      tags:
+      - 监控
+  /admin/monitor/overview:
+    get:
+      description: 监控大屏总览统计（服务器/任务/告警/按组统计；数据范围按当前用户服务器组过滤）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.MonitorOverview'
+              type: object
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 监控总览
+      tags:
+      - 监控
+  /admin/monitor/realtime:
+    get:
+      description: 在线服务器实时状态（CPU/内存/磁盘/负载/心跳；数据范围按当前用户服务器组过滤）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dsms-server_internal_service.ServerRealtime'
+                  type: array
+              type: object
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 实时状态列表
+      tags:
+      - 监控
+  /admin/monitor/servers/{server_id}/trend:
+    get:
+      description: 查询单台服务器指定时间窗口的指标趋势（TDengine 降采样；须在数据范围内）
+      parameters:
+      - description: 服务器 ID
+        in: path
+        name: server_id
+        required: true
+        type: string
+      - default: 60
+        description: 回溯窗口（分钟）
+        in: query
+        name: minutes
+        type: integer
+      - default: 5m
+        description: 降采样粒度（1m/5m/1h/1d）
+        in: query
+        name: interval
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.ServerTrend'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 服务器指标趋势
+      tags:
+      - 监控
+  /admin/monitor/task-executions:
+    get:
+      description: 查询任务在各设备上的执行状态（TDengine st_task_exec_status；数据范围按当前用户服务器组过滤）
+      parameters:
+      - description: 按服务器过滤
+        in: query
+        name: server_id
+        type: string
+      - description: 按任务过滤
+        in: query
+        name: task_id
+        type: string
+      - description: 按状态过滤（running/stopped/error/finished）
+        in: query
+        name: status
+        type: string
+      - default: 60
+        description: 回溯窗口（分钟）
+        in: query
+        name: minutes
+        type: integer
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 任务执行监控
+      tags:
+      - 监控
+  /admin/packages:
+    get:
+      description: 分页查询任务二进制包（全局资源，不按组隔离；需 package:view 权限）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 关键字（包名/版本）
+        in: query
+        name: keyword
+        type: string
+      - description: 来源（external）
+        in: query
+        name: source
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 包列表
+      tags:
+      - 二进制包管理
+  /admin/packages/{id}:
+    delete:
+      description: 删除二进制包（有启用的任务引用时禁止删除；需 package:delete 权限）
+      parameters:
+      - description: 包 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 包不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 被任务引用无法删除
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除二进制包
+      tags:
+      - 二进制包管理
+    get:
+      description: 查询二进制包详情（全局资源，不按组隔离）
+      parameters:
+      - description: 包 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 包不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 包详情
+      tags:
+      - 二进制包管理
+  /admin/packages/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 上传任务二进制包（multipart/form-data；计算 SHA-256 校验和；需 package:upload 权限）
+      parameters:
+      - description: 包名
+        in: formData
+        name: package_name
+        required: true
+        type: string
+      - description: 版本号
+        in: formData
+        name: version
+        required: true
+        type: string
+      - description: 架构（linux-amd64/linux-arm64/windows-amd64）
+        in: formData
+        name: os_arch
+        required: true
+        type: string
+      - description: 描述
+        in: formData
+        name: description
+        type: string
+      - description: 二进制文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 包已存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 上传二进制包
+      tags:
+      - 二进制包管理
+  /admin/roles:
+    get:
+      description: 查询全部角色（含内置角色标记；需 role:view 权限）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 角色列表
+      tags:
+      - 角色与权限
+    post:
+      consumes:
+      - application/json
+      description: 创建自定义角色并绑定权限（需 role:manage 权限）
+      parameters:
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.CreateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 角色名已存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建角色
+      tags:
+      - 角色与权限
+  /admin/roles/{id}:
+    delete:
+      description: 删除自定义角色（内置角色不可删除；需 role:manage 权限）
+      parameters:
+      - description: 角色 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限/内置角色不可删除
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 角色不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除角色
+      tags:
+      - 角色与权限
+    get:
+      description: 查询角色详情（含权限与服务器组范围；需 role:view 权限）
+      parameters:
+      - description: 角色 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 角色不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 角色详情
+      tags:
+      - 角色与权限
+    put:
+      consumes:
+      - application/json
+      description: 更新角色名称/描述/权限（需 role:manage 权限）
+      parameters:
+      - description: 角色 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 角色更新字段
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.UpdateRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 角色不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新角色
+      tags:
+      - 角色与权限
+  /admin/roles/permissions:
+    get:
+      description: 查询全部权限点（需 role:view 权限）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 权限点列表
+      tags:
+      - 角色与权限
+  /admin/servers:
+    get:
+      description: 分页查询服务器（含在线状态与绑定任务；数据范围按当前用户服务器组过滤）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 关键字（主机名/ID/IP）
+        in: query
+        name: keyword
+        type: string
+      - description: 状态（0/1）
+        in: query
+        name: status
+        type: string
+      - description: 按组过滤
+        in: query
+        name: group_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 服务器列表
+      tags:
+      - 服务器管理
+    post:
+      consumes:
+      - application/json
+      description: 手动添加服务器（受限用户只能将服务器加入其数据范围内的组）
+      parameters:
+      - description: 服务器信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.CreateServerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限/无权操作该组
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: MAC 已被使用
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建服务器
+      tags:
+      - 服务器管理
+  /admin/servers/{server_id}:
+    delete:
+      description: 删除服务器（解绑任务 + 清理 Redis + 软删除；须在数据范围内）
+      parameters:
+      - description: 服务器 ID
+        in: path
+        name: server_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除服务器
+      tags:
+      - 服务器管理
+    get:
+      description: 查询服务器详情（含实时状态与绑定任务；须在数据范围内）
+      parameters:
+      - description: 服务器 ID
+        in: path
+        name: server_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.ServerDetail'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 服务器详情
+      tags:
+      - 服务器管理
+    put:
+      consumes:
+      - application/json
+      description: 编辑服务器信息（禁用时吊销认证并解绑任务；须在数据范围内）
+      parameters:
+      - description: 服务器 ID
+        in: path
+        name: server_id
+        required: true
+        type: string
+      - description: 服务器更新字段
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.UpdateServerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新服务器
+      tags:
+      - 服务器管理
+  /admin/servers/group-batch:
+    post:
+      consumes:
+      - application/json
+      description: 批量将多台服务器移动到指定分组（group_id=0 表示移出分组；须在数据范围内；需 server:edit 权限）。单台失败不影响其余，返回成功/失败明细
+      parameters:
+      - description: 批量分组请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.BatchSetGroupResult'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量移动服务器到分组
+      tags:
+      - 服务器管理
+  /admin/servers/groups/{id}:
+    delete:
+      description: 删除服务器组（组内仍有服务器时禁止删除；管理操作，需 server:delete 权限）
+      parameters:
+      - description: 组 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 组不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 组内仍有服务器
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除服务器组
+      tags:
+      - 服务器组管理
+    put:
+      consumes:
+      - application/json
+      description: 更新服务器组名称与描述（管理操作，需 server:edit 权限）
+      parameters:
+      - description: 组 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 组更新字段
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 组不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新服务器组
+      tags:
+      - 服务器组管理
+  /admin/servers/groups/create:
+    post:
+      consumes:
+      - application/json
+      description: 创建服务器组（管理操作，需 server:edit 权限）
+      parameters:
+      - description: 组信息
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 组名已存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建服务器组
+      tags:
+      - 服务器组管理
+  /admin/servers/groups/list:
+    get:
+      description: 查询服务器组（受限用户仅返回其数据范围内的组）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 服务器组列表
+      tags:
+      - 服务器组管理
+  /admin/tasks:
+    get:
+      description: 分页查询任务（含绑定服务器数量；数据范围按当前用户服务器组过滤）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 关键字（任务名/ID/进程名）
+        in: query
+        name: keyword
+        type: string
+      - description: 状态（0禁用/1启用/2暂停）
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 任务列表
+      tags:
+      - 任务管理
+    post:
+      consumes:
+      - application/json
+      description: 创建任务并生成 task_id
+      parameters:
+      - description: 任务信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 任务名已存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建任务
+      tags:
+      - 任务管理
+  /admin/tasks/{task_id}:
+    delete:
+      description: 删除任务（解绑全部服务器 + 清理 Redis 标记 + 物理删除）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除任务
+      tags:
+      - 任务管理
+    get:
+      description: 查询任务详情，含绑定服务器列表（仅返回当前用户数据范围内的服务器）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dsms-server_internal_service.TaskDetail'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 任务详情
+      tags:
+      - 任务管理
+    put:
+      consumes:
+      - application/json
+      description: 更新任务信息（参数变更后客户端下次拉取即生效，见 F3.5 热下发）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: 任务更新字段
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新任务
+      tags:
+      - 任务管理
+  /admin/tasks/{task_id}/bind:
+    post:
+      consumes:
+      - application/json
+      description: 将任务绑定到服务器（单设备单任务约束；任务与服务器均须在当前用户数据范围内）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: 绑定请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务或服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 服务器已绑定任务或已绑定此任务
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 绑定任务
+      tags:
+      - 任务管理
+  /admin/tasks/{task_id}/pause:
+    post:
+      description: 暂停任务（启用→暂停）。客户端跑完当前正在执行的 task 后，将不再接收该任务的新 task（不等同强制停止，禁用才是立即停止）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 暂停任务
+      tags:
+      - 任务管理
+  /admin/tasks/{task_id}/resume:
+    post:
+      description: 恢复任务（暂停/禁用→启用），恢复后继续向绑定且未完成的服务器分发任务
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 恢复任务
+      tags:
+      - 任务管理
+  /admin/tasks/{task_id}/unbind:
+    post:
+      consumes:
+      - application/json
+      description: 解绑任务与服务器的绑定关系（任务与服务器均须在当前用户数据范围内）
+      parameters:
+      - description: 任务 ID
+        in: path
+        name: task_id
+        required: true
+        type: string
+      - description: 解绑请求
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 任务或服务器不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 解绑任务
+      tags:
+      - 任务管理
+  /admin/users:
+    get:
+      description: 分页查询用户（需 user:view 权限）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 关键字（用户名/邮箱）
+        in: query
+        name: keyword
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.PageData'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户列表
+      tags:
+      - 用户管理
+    post:
+      consumes:
+      - application/json
+      description: 创建用户并分配角色与服务器组数据范围（需 user:create 权限）
+      parameters:
+      - description: 用户信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "409":
+          description: 用户名已存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建用户
+      tags:
+      - 用户管理
+  /admin/users/{id}:
+    delete:
+      description: 物理删除用户（需 user:delete 权限；不可删除自己）
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限/不可删除自己
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除用户
+      tags:
+      - 用户管理
+    put:
+      consumes:
+      - application/json
+      description: 更新用户资料、角色与数据范围（需 user:edit 权限）
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 用户更新字段
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dsms-server_internal_service.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新用户
+      tags:
+      - 用户管理
+  /admin/users/{id}/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: 管理员重置指定用户密码（需 user:edit 权限）
+      parameters:
+      - description: 用户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 新密码
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "401":
+          description: 未认证
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "403":
+          description: 无权限
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 重置用户密码
+      tags:
+      - 用户管理
+  /api/v1/admin/health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      summary: Health check (admin)
+      tags:
+      - admin
+  /api/v1/client/health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dsms-server_internal_pkg_response.Response'
+      summary: Health check (client)
+      tags:
+      - client
+schemes:
+- https
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 登录后获取的 JWT：`Bearer <access_token>`
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

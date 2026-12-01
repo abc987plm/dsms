@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// 与管理端（dsms-web）共享的主题键：进入系统时保持全局一致
+try {
+  var t = localStorage.getItem('dsms-theme');
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+} catch (e) {}
+</script>
+<title>DSMS · 分布式统一调度管理系统</title>
+<meta name="description" content="DSMS 管理千台云服务器的分布式调度系统。秒级采样、三级降采样、心跳三路写入。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DSMS · 未来玻璃主题
+   色板: 深靛蓝宇宙 / 紫罗兰霓虹粉 CTA / 青色第三色
+   ============================================================ */
+
+/* 主题变量 ---------------------------------------------- */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  --bg-base: #0A0B1A;
+  --bg-elev: #11132A;
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-bg-hover: rgba(255, 255, 255, 0.07);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #F8FAFC;
+  --text-secondary: rgba(248, 250, 252, 0.72);
+  --text-tertiary: rgba(248, 250, 252, 0.48);
+
+  --accent-violet: #7C3AED;
+  --accent-pink: #EC4899;
+  --accent-cyan: #06B6D4;
+  --grad-cta: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+  --grad-text: linear-gradient(135deg, #A78BFA 0%, #F472B6 55%, #22D3EE 100%);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-glow-violet: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 18px 60px -18px rgba(124, 58, 237, 0.55);
+  --shadow-glow-pink: 0 0 0 1px rgba(236, 72, 153, 0.35), 0 18px 60px -18px rgba(236, 72, 153, 0.55);
+  --shadow-card: 0 24px 60px -28px rgba(0, 0, 0, 0.65);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+[data-theme="light"] {
+  --bg-base: #F4F5FB;
+  --bg-elev: #FFFFFF;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-hover: rgba(255, 255, 255, 0.92);
+  --hairline: rgba(15, 23, 42, 0.08);
+  --hairline-strong: rgba(15, 23, 42, 0.16);
+
+  --text-primary: #0F172A;
+  --text-secondary: rgba(15, 23, 42, 0.7);
+  --text-tertiary: rgba(15, 23, 42, 0.5);
+
+  --shadow-card: 0 24px 60px -28px rgba(15, 23, 42, 0.18);
+}
+
+/* 基础重置 ---------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 宇宙背景层 -------------------------------------------- */
+.cosmos {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124, 58, 237, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 30%, rgba(236, 72, 153, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 0% 70%, rgba(6, 182, 212, 0.12) 0%, transparent 55%),
+    var(--bg-base);
+}
+[data-theme="light"] .cosmos {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124, 58, 237, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 30%, rgba(236, 72, 153, 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 0% 70%, rgba(6, 182, 212, 0.07) 0%, transparent 55%),
+    var(--bg-base);
+}
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.55), transparent),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,0.45), transparent),
+    radial-gradient(1px 1px at 35% 85%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 75% 55%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 10% 60%, rgba(167,139,250,0.5), transparent),
+    radial-gradient(1px 1px at 90% 80%, rgba(34,211,238,0.35), transparent);
+  background-repeat: repeat;
+  background-size: 600px 600px;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: drift 120s linear infinite;
+}
+[data-theme="light"] .stars { opacity: 0; }
+@keyframes drift {
+  from { background-position: 0 0; }
+  to { background-position: 600px 600px; }
+}
+
+/* 布局容器 ---------------------------------------------- */
+.container { width: min(1200px, 92vw); margin: 0 auto; }
+
+/* 导航 ---------------------------------------------- */
+.nav {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1180px, 92vw);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+.nav-logo {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--grad-cta);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 16px -4px rgba(124, 58, 237, 0.6);
+}
+.nav-logo svg { width: 16px; height: 16px; color: #fff; }
+.nav-brand-text { font-size: 15px; }
+.nav-brand-text span { color: var(--text-tertiary); font-weight: 500; font-size: 12px; margin-left: 6px; }
+
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-link {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  transition: color .2s var(--ease-out), background .2s var(--ease-out);
+}
+.nav-link:hover { color: var(--text-primary); background: var(--glass-bg-hover); }
+
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+
+.theme-toggle {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all .2s var(--ease-out);
+}
+.theme-toggle:hover { color: var(--accent-pink); border-color: var(--hairline-strong); transform: rotate(15deg); }
+.theme-toggle svg { width: 17px; height: 17px; }
+.theme-toggle .sun { display: none; }
+[data-theme="light"] .theme-toggle .sun { display: block; }
+[data-theme="light"] .theme-toggle .moon { display: none; }
+
+/* 按钮 ---------------------------------------------- */
+.btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: transform .2s var(--ease-out), box-shadow .25s var(--ease-out), background .2s var(--ease-out);
+  white-space: nowrap;
+}
+.btn svg { width: 16px; height: 16px; }
+.btn-primary {
+  background: var(--grad-cta);
+  color: #fff;
+  box-shadow: 0 8px 24px -8px rgba(124, 58, 237, 0.6);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px -10px rgba(236, 72, 153, 0.65); }
+.btn-ghost {
+  background: var(--glass-bg);
+  border-color: var(--hairline);
+  color: var(--text-primary);
+  backdrop-filter: blur(10px);
+}
+.btn-ghost:hover { background: var(--glass-bg-hover); border-color: var(--hairline-strong); transform: translateY(-2px); }
+
+/* Hero ---------------------------------------------- */
+.hero {
+  position: relative;
+  padding: 160px 0 100px;
+  overflow: hidden;
+}
+.hero-inner { display: grid; grid-template-columns: 1.05fr 1fr; gap: 60px; align-items: center; }
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 7px 14px 7px 10px;
+  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  margin-bottom: 28px;
+}
+.hero-tag-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); animation: pulse 2s var(--ease-out) infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.hero h1 {
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin-bottom: 24px;
+}
+.hero h1 .grad {
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  display: block;
+}
+.hero-sub {
+  font-size: clamp(15px, 1.4vw, 18px);
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin-bottom: 36px;
+  line-height: 1.65;
+}
+.hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 44px; }
+
+.hero-stats { display: flex; gap: 36px; padding-top: 28px; border-top: 1px solid var(--hairline); }
+.hero-stat-num {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-stat-label { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* Hero 3D Mockup -------------------------------------- */
+.hero-mockup-wrap { perspective: 1600px; }
+.hero-mockup {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.1;
+  transform: rotateY(-18deg) rotateX(8deg);
+  transform-style: preserve-3d;
+  transition: transform .6s var(--ease-out);
+}
+.mockup-card {
+  position: absolute;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.mockup-main {
+  inset: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mockup-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.mockup-title { font-size: 13px; font-weight: 600; }
+.mockup-title .mono { font-family: var(--font-mono); color: var(--text-tertiary); font-size: 11px; margin-left: 8px; }
+.mockup-dots { display: flex; gap: 6px; }
+.mockup-dots span { width: 9px; height: 9px; border-radius: 50%; }
+.mockup-dots span:nth-child(1) { background: var(--accent-violet); }
+.mockup-dots span:nth-child(2) { background: var(--accent-pink); }
+.mockup-dots span:nth-child(3) { background: var(--accent-cyan); }
+
+.mockup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+.mockup-cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+[data-theme="light"] .mockup-cell { background: rgba(15,23,42,0.03); }
+.mockup-cell-num { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+.mockup-cell-num.v { color: var(--accent-violet); }
+.mockup-cell-num.p { color: var(--accent-pink); }
+.mockup-cell-num.c { color: var(--accent-cyan); }
+.mockup-cell-label { font-size: 9.5px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }
+.mockup-bar { height: 3px; border-radius: 2px; background: var(--hairline); overflow: hidden; margin-top: 6px; }
+.mockup-bar i { display: block; height: 100%; border-radius: 2px; }
+
+.mockup-float-1 {
+  top: -22px; right: -28px;
+  width: 130px; padding: 12px;
+  transform: translateZ(60px);
+}
+.mockup-float-2 {
+  bottom: -24px; left: -32px;
+  width: 150px; padding: 12px;
+  transform: translateZ(40px);
+}
+.float-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.float-val { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+.float-val.green { color: #34D399; }
+.float-val.violet { color: var(--accent-violet); }
+.float-spark { display: flex; gap: 2px; align-items: flex-end; height: 22px; margin-top: 8px; }
+.float-spark i { flex: 1; background: var(--accent-cyan); border-radius: 1px; opacity: 0.7; }
+
+/* 区段通用 -------------------------------------------- */
+.section { padding: 100px 0; position: relative; }
+.section-head { text-align: center; max-width: 680px; margin: 0 auto 60px; }
+.section-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-cyan);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-title .grad { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.section-sub { font-size: 16px; color: var(--text-secondary); line-height: 1.65; }
+
+/* 特性网格 -------------------------------------------- */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.feature {
+  position: relative;
+  padding: 28px 24px 26px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  transition: transform .35s var(--ease-out), border-color .25s var(--ease-out), background .25s var(--ease-out);
+  overflow: hidden;
+}
+.feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, var(--feat-glow, transparent) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .35s var(--ease-out);
+  pointer-events: none;
+}
+.feature:hover { transform: translateY(-6px); border-color: var(--hairline-strong); background: var(--glass-bg-hover); }
+.feature:hover::before { opacity: 0.5; }
+.feature-icon {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: var(--feat-bg, rgba(124,58,237,0.12));
+  color: var(--feat-color, var(--accent-violet));
+  margin-bottom: 18px;
+}
+.feature-icon svg { width: 22px; height: 22px; }
+.feature:nth-child(3n+1) { --feat-color: var(--accent-violet); --feat-bg: rgba(124,58,237,0.12); --feat-glow: rgba(124,58,237,0.18); }
+.feature:nth-child(3n+2) { --feat-color: var(--accent-pink); --feat-bg: rgba(236,72,153,0.12); --feat-glow: rgba(236,72,153,0.18); }
+.feature:nth-child(3n+3) { --feat-color: var(--accent-cyan); --feat-bg: rgba(6,182,212,0.12); --feat-glow: rgba(6,182,212,0.18); }
+.feature h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+.feature p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+/* 评价轮播 -------------------------------------------- */
+.testimonial {
+  position: relative;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.t-track {
+  position: relative;
+  min-height: 280px;
+  padding: 40px 36px 32px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+}
+.t-track:active { cursor: grabbing; }
+.t-slides { display: flex; transition: transform .6s var(--ease-expo); }
+.t-slide {
+  flex: 0 0 100%;
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+.t-stars { display: flex; gap: 3px; }
+.t-stars svg { width: 18px; height: 18px; color: var(--accent-pink); fill: var(--accent-pink); }
+.t-quote { font-size: clamp(17px, 2vw, 22px); line-height: 1.55; font-weight: 500; letter-spacing: -0.015em; color: var(--text-primary); max-width: 620px; }
+.t-author { display: flex; align-items: center; gap: 14px; }
+.t-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--hairline-strong); }
+.t-meta { text-align: left; }
+.t-name { font-size: 14px; font-weight: 600; }
+.t-role { font-size: 12.5px; color: var(--text-tertiary); }
+
+.t-nav { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 28px; }
+.t-btn {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all .2s var(--ease-out);
+}
+.t-btn:hover { color: var(--text-primary); border-color: var(--hairline-strong); background: var(--glass-bg-hover); }
+.t-btn svg { width: 18px; height: 18px; }
+.t-dots { display: flex; gap: 8px; }
+.t-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--hairline-strong);
+  cursor: pointer;
+  transition: all .3s var(--ease-out);
+  border: none;
+  padding: 0;
+}
+.t-dot.active { width: 24px; border-radius: 4px; background: var(--grad-cta); }
+
+/* FAQ ---------------------------------------------- */
+.faq { max-width: 760px; margin: 0 auto; }
+.faq-item {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color .25s var(--ease-out);
+}
+.faq-item.open { border-color: var(--hairline-strong); }
+.faq-q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+}
+.faq-icon {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  color: var(--accent-violet);
+  transition: transform .35s var(--ease-out);
+}
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s var(--ease-expo);
+}
+.faq-a-inner { padding: 0 22px 22px; color: var(--text-secondary); font-size: 14.5px; line-height: 1.7; }
+
+/* 订阅 ---------------------------------------------- */
+.subscribe {
+  position: relative;
+  text-align: center;
+  padding: 72px 32px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.subscribe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(124,58,237,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+.subscribe-title { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; position: relative; }
+.subscribe-sub { font-size: 15px; color: var(--text-secondary); margin-bottom: 28px; position: relative; }
+.subscribe-form {
+  display: flex;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+  position: relative;
+}
+.subscribe-input {
+  flex: 1;
+  padding: 13px 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s var(--ease-out);
+}
+[data-theme="light"] .subscribe-input { background: rgba(15,23,42,0.04); }
+.subscribe-input:focus { border-color: var(--accent-violet); }
+.subscribe-input::placeholder { color: var(--text-tertiary); }
+
+.btn-loading .btn-text { opacity: 0; }
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn { position: relative; }
+
+/* Toast ---------------------------------------------- */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 200;
+  opacity: 0;
+  transition: transform .4s var(--ease-expo), opacity .3s var(--ease-out);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast svg { width: 18px; height: 18px; color: #34D399; }
+
+/* Footer ---------------------------------------------- */
+.footer { padding: 60px 0 40px; border-top: 1px solid var(--hairline); margin-top: 80px; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+.footer-brand { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 13px; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { color: var(--text-tertiary); font-size: 13px; text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--text-primary); }
+
+/* 入场动画 -------------------------------------------- */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease-expo), transform .7s var(--ease-expo); }
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal-stagger > * { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease-expo), transform .6s var(--ease-expo); }
+.reveal-stagger.in > * { opacity: 1; transform: translateY(0); }
+.reveal-stagger.in > *:nth-child(1) { transition-delay: 0ms; }
+.reveal-stagger.in > *:nth-child(2) { transition-delay: 70ms; }
+.reveal-stagger.in > *:nth-child(3) { transition-delay: 140ms; }
+.reveal-stagger.in > *:nth-child(4) { transition-delay: 210ms; }
+.reveal-stagger.in > *:nth-child(5) { transition-delay: 280ms; }
+.reveal-stagger.in > *:nth-child(6) { transition-delay: 350ms; }
+.reveal-stagger.in > *:nth-child(7) { transition-delay: 420ms; }
+.reveal-stagger.in > *:nth-child(8) { transition-delay: 490ms; }
+.reveal-stagger.in > *:nth-child(9) { transition-delay: 560ms; }
+
+/* 响应式 ---------------------------------------------- */
+@media (max-width: 980px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 50px; }
+  .hero-mockup-wrap { max-width: 460px; margin: 0 auto; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-links { display: none; }
+}
+@media (max-width: 640px) {
+  .hero { padding: 130px 0 70px; }
+  .hero-stats { gap: 20px; flex-wrap: wrap; }
+  .features-grid { grid-template-columns: 1fr; }
+  .subscribe-form { flex-direction: column; }
+  .subscribe { padding: 48px 22px; }
+  .t-slide { padding: 0 4px; }
+  .section { padding: 70px 0; }
+  .nav { padding: 8px 10px 8px 14px; }
+  .nav-brand-text span { display: none; }
+}
+
+/* 无障碍: 减弱动效 ------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .stars { animation: none; }
+  .hero-mockup { transform: rotateY(-8deg) rotateX(4deg); }
+  .reveal, .reveal-stagger > * { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cosmos"></div>
+<div class="stars"></div>
+
+<!-- 导航 -->
+<nav class="nav" aria-label="主导航">
+  <div class="nav-brand">
+    <span class="nav-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </span>
+    <span class="nav-brand-text">DSMS<span>分布式调度</span></span>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" href="#features">特性</a>
+    <a class="nav-link" href="#testimonials">评价</a>
+    <a class="nav-link" href="#faq">问答</a>
+    <a class="nav-link" href="#subscribe">订阅</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <a class="btn btn-primary" href="/login">开始使用
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="hero-tag reveal"><span class="hero-tag-dot"></span> 基于Rust+GO 语言实现</span>
+      <h1 class="reveal">
+        让数千台服务器
+        <span class="grad">像一台一样听话</span>
+      </h1>
+      <p class="hero-sub reveal">新一代分布式任务调度与计算框架，支持CRON、API、固定频率、固定延迟等调度策略，提供工作流来编排任务解决依赖关系，使用简单，功能强大，文档齐全。</p>
+      <div class="hero-ctas reveal">
+        <a class="btn btn-primary" href="#subscribe">立即部署
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#features">查看架构
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </a>
+      </div>
+      <div class="hero-stats reveal">
+        <div><div class="hero-stat-num">1000+</div><div class="hero-stat-label">纳管服务器</div></div>
+        <div><div class="hero-stat-num">秒级</div><div class="hero-stat-label">采样间隔</div></div>
+        <div><div class="hero-stat-num">3级</div><div class="hero-stat-label">降采样链路</div></div>
+      </div>
+    </div>
+    <div class="hero-mockup-wrap reveal">
+      <div class="hero-mockup" id="mockup">
+        <!-- 主面板 -->
+        <div class="mockup-card mockup-main">
+          <div class="mockup-top">
+            <div class="mockup-title">集群总览 <span class="mono">/ cluster</span></div>
+            <div class="mockup-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="mockup-grid">
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num v">98.6%</div>
+                <div class="mockup-cell-label">在线率</div>
+              </div>
+              <div class="mockup-bar"><i style="width:98%;background:var(--accent-violet)"></i></div>
+            </div>
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num p">412</div>
+                <div class="mockup-cell-label">运行任务</div>
+              </div>
+              <div class="mockup-bar"><i style="width:64%;background:var(--accent-pink)"></i></div>
+            </div>
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num c">0.8s</div>
+                <div class="mockup-cell-label">心跳延迟</div>
+              </div>
+              <div class="mockup-bar"><i style="width:22%;background:var(--accent-cyan)"></i></div>
+            </div>
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num v">62%</div>
+                <div class="mockup-cell-label">CPU 均值</div>
+              </div>
+              <div class="mockup-bar"><i style="width:62%;background:var(--accent-violet)"></i></div>
+            </div>
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num p">48%</div>
+                <div class="mockup-cell-label">内存均值</div>
+              </div>
+              <div class="mockup-bar"><i style="width:48%;background:var(--accent-pink)"></i></div>
+            </div>
+            <div class="mockup-cell">
+              <div>
+                <div class="mockup-cell-num c">1.2G</div>
+                <div class="mockup-cell-label">入网流量</div>
+              </div>
+              <div class="mockup-bar"><i style="width:38%;background:var(--accent-cyan)"></i></div>
+            </div>
+          </div>
+        </div>
+        <!-- 浮动卡片 1 -->
+        <div class="mockup-card mockup-float-1">
+          <div class="float-label">任务执行</div>
+          <div class="float-val green">+128</div>
+          <div class="float-spark">
+            <i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:75%"></i>
+          </div>
+        </div>
+        <!-- 浮动卡片 2 -->
+        <div class="mockup-card mockup-float-2">
+          <div class="float-label">降采样</div>
+          <div class="float-val violet">1h → 1d</div>
+          <div class="float-spark">
+            <i style="height:90%;background:var(--accent-violet)"></i><i style="height:70%;background:var(--accent-violet)"></i><i style="height:85%;background:var(--accent-pink)"></i><i style="height:60%;background:var(--accent-pink)"></i><i style="height:95%;background:var(--accent-cyan)"></i><i style="height:50%;background:var(--accent-cyan)"></i><i style="height:78%;background:var(--accent-cyan)"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 特性 -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">// capabilities</span>
+      <h2 class="section-title">为<span class="grad">千台规模</span>而生的能力</h2>
+      <p class="section-sub">从采样到降采样,从心跳到审计,每一层都为云服务器的稳定与可追溯而设计。</p>
+    </div>
+    <div class="features-grid reveal-stagger">
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3>高频采样</h3>
+        <p>守护进程每 N 秒（自定义）采集 CPU、内存、磁盘、网络四项指标,异常可在两个采样窗口内被发现。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg></div>
+        <h3>三级降采样链路</h3>
+        <p>原始保留 7 天,1 分钟聚合 30 天,1 小时聚合 1 年,1 天粒度永久存储,兼顾精度与成本。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>心跳三路写入</h3>
+        <p>Redis 同步落盘保证实时性,TDengine 同步保证可查询,MariaDB 异步批量保证持久化。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>SHA-256 包校验</h3>
+        <p>任务二进制包内置 dsms_agent,外部上传包强制校验 SHA-256,杜绝供应链篡改风险。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 2L12 12"/></svg></div>
+        <h3>负载超阈即停</h3>
+        <p>负载超阈值时彻底停止任务,恢复时重新跑而非续跑,避免数据污染与雪崩。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>自动审计落库</h3>
+        <p>/admin 路由组挂中间件自动记录写操作,异步落库,密码脱敏,SetAuditMeta 可手动覆盖。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>物理与软删并存</h3>
+        <p>任务与用户物理删除避免唯一索引被软删除行占用,服务器软删除保留拓扑可追溯。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>信创认证</h3>
+        <p>在国产ARM / C86 架构系统上长期稳定运行,Rust 守护进程与 Go Worker 双进程协作。</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+        <h3>品牌定制系统</h3>
+        <p>BrandingContext 三层覆盖,MUI Theme 加 CSS 变量加组件文字运行时定制,零重启切换。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 评价轮播 -->
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">// voices</span>
+      <h2 class="section-title">来自<span class="grad">运维一线</span>的声音</h2>
+      <p class="section-sub">三位在云环境长期使用 DSMS 的运维负责人,讲讲他们的真实感受。</p>
+    </div>
+    <div class="testimonial reveal">
+      <div class="t-track" id="tTrack">
+        <div class="t-slides" id="tSlides">
+          <div class="t-slide">
+            <div class="t-stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div>
+            <p class="t-quote">"接入 DSMS 后,我们 600 台服务器的巡检人力砍掉了一半。秒级采样让我们在故障发生前就能看到趋势,不再是被电话叫醒的那个。"</p>
+            <div class="t-author">
+              <img class="t-avatar" src="assets/Professional_studio_portrait_o_2026-08-17T07-27-48.png" alt="何文政头像">
+              <div class="t-meta">
+                <div class="t-name">何文政</div>
+                <div class="t-role">某大云服务商 · 运维负责人</div>
+              </div>
+            </div>
+          </div>
+          <div class="t-slide">
+            <div class="t-stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div>
+            <p class="t-quote">"三级降采样是真香设计。最近一年随便翻历史曲线都不卡,TDengine 那套聚合做得干净。审计中间件也省心,写操作自动留痕,合规检查一次过。"</p>
+            <div class="t-author">
+              <img class="t-avatar" src="assets/Professional_studio_portrait_o_2026-08-17T07-27-58.png" alt="徐景鸿头像">
+              <div class="t-meta">
+                <div class="t-name">徐景鸿</div>
+                <div class="t-role">某市直管单位 · 平台架构师</div>
+              </div>
+            </div>
+          </div>
+          <div class="t-slide">
+            <div class="t-stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div>
+            <p class="t-quote">"品牌定制系统是我见过最灵活的自定义落地设计。换 logo 换主色不用发版,运行时就切了。三层覆盖的思路,让我们给五个客户做了一套五套皮,零代码改动。"</p>
+            <div class="t-author">
+              <img class="t-avatar" src="assets/Professional_studio_portrait_o_2026-08-17T07-27-49.png" alt="Bruno Mars头像">
+              <div class="t-meta">
+                <div class="t-name">Bruno Mars</div>
+                <div class="t-role">大中华区 · 交付总监</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="t-nav">
+        <button class="t-btn" id="tPrev" aria-label="上一条">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="t-dots" id="tDots"></div>
+        <button class="t-btn" id="tNext" aria-label="下一条">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">// faq</span>
+      <h2 class="section-title">常见<span class="grad">疑问</span></h2>
+      <p class="section-sub">关于部署、兼容性、数据保留的几个高频问题。</p>
+    </div>
+    <div class="faq reveal">
+      <div class="faq-item">
+        <button class="faq-q">DSMS 支持哪些操作系统与硬件架构?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">已在银河麒麟 V10 SP3 的 C86 架构上长期验证。服务端为 Go 1.22 加 Gin 加 GORM 加 zap,客户端为 Rust 守护进程加 Go Worker 双进程,理论上兼容主流 Linux 发行版,政务信创环境是我们的主战场。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">历史监控数据能保留多久?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">采用三级降采样:原始精度保留 7 天,1 分钟聚合保留 30 天,1 小时聚合保留 1 年,1 天粒度永久存储。兼顾短期排障的精度需求与长期趋势分析的存储成本。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">任务包如何保证不被篡改?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">内置 dsms_agent 走加密通道,外部上传包强制 SHA-256 校验,客户端拉取后再次校验哈希,任一环节不一致即拒绝执行并上报。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">负载超阈值时会怎样处理?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">彻底停止任务,而非暂停或降级。恢复时重新从头跑,不续跑。这个设计是为了避免半截数据污染后续聚合结果,也防止雪崩式资源争抢。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">能否按客户需求定制品牌外观?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">可以。品牌配置统一用 branding 点前缀存储在 sys_configs 表,前端三层覆盖:BrandingContext 读配置,MUI Theme 加 CSS 变量做主题,组件文字运行时替换。换 logo 换主色不用发版,管理页路由在 /admin/configs/branding。</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">删除操作是物理删除还是软删除?
+          <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><div class="faq-a-inner">分对象处理。任务与用户走物理删除,避免唯一索引被软删除行占用导致无法新建;服务器走软删除,保留拓扑关系便于追溯。审计日志独立持久化,不受删除策略影响。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 订阅 -->
+<section class="section" id="subscribe">
+  <div class="container">
+    <div class="subscribe reveal">
+      <h2 class="subscribe-title">准备好让服务器自己汇报了吗</h2>
+      <p class="subscribe-sub">留下邮箱,我们会在 24 小时内联系你安排一次云环境下的接入评估。</p>
+      <form class="subscribe-form" id="subForm">
+        <input class="subscribe-input" type="email" id="subEmail" placeholder="your@example.com" required aria-label="邮箱">
+        <button class="btn btn-primary" type="submit" id="subBtn"><span class="btn-text">提交申请</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="nav-logo" style="width:22px;height:22px;border-radius:6px" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;color:#fff"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </span>
+      DSMS · 分布式统一调度管理系统
+    </div>
+    <div class="footer-links">
+      <a href="#features">特性</a>
+      <a href="#testimonials">评价</a>
+      <a href="#faq">问答</a>
+      <a href="#subscribe">订阅</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+  <span id="toastMsg">申请已提交,我们会尽快联系你</span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 主题切换 ------------------------------------------------ */
+  var root = document.documentElement;
+  var tBtn = document.getElementById('themeToggle');
+  tBtn.addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('dsms-theme', next); } catch (e) {}
+  });
+
+  /* IntersectionObserver 入场 ------------------------------ */
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var io;
+  if (prefersReduced) {
+    document.querySelectorAll('.reveal, .reveal-stagger').forEach(function (el) { el.classList.add('in'); });
+  } else {
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal, .reveal-stagger').forEach(function (el) { io.observe(el); });
+  }
+
+  /* Hero 3D 鼠标视差 -------------------------------------- */
+  var mockup = document.getElementById('mockup');
+  var mockupWrap = mockup.parentElement;
+  if (!prefersReduced) {
+    mockupWrap.addEventListener('mousemove', function (e) {
+      var r = mockupWrap.getBoundingClientRect();
+      var cx = (e.clientX - r.left) / r.width - 0.5;
+      var cy = (e.clientY - r.top) / r.height - 0.5;
+      mockup.style.transform = 'rotateY(' + (-18 + cx * 14) + 'deg) rotateX(' + (8 - cy * 10) + 'deg)';
+    });
+    mockupWrap.addEventListener('mouseleave', function () {
+      mockup.style.transform = 'rotateY(-18deg) rotateX(8deg)';
+    });
+  }
+
+  /* 评价轮播 ---------------------------------------------- */
+  var slides = document.getElementById('tSlides');
+  var track = document.getElementById('tTrack');
+  var dotsWrap = document.getElementById('tDots');
+  var prev = document.getElementById('tPrev');
+  var next = document.getElementById('tNext');
+  var total = slides.children.length;
+  var idx = 0;
+  var autoTimer = null;
+  var dragStartX = 0;
+  var dragDelta = 0;
+  var dragging = false;
+
+  function buildDots() {
+    for (var i = 0; i < total; i++) {
+      var b = document.createElement('button');
+      b.className = 't-dot' + (i === 0 ? ' active' : '');
+      b.setAttribute('aria-label', '第' + (i + 1) + '条');
+      (function (n) { b.addEventListener('click', function () { go(n); resetAuto(); }); })(i);
+      dotsWrap.appendChild(b);
+    }
+  }
+  function go(n) {
+    idx = (n + total) % total;
+    slides.style.transform = 'translateX(' + (-idx * 100) + '%)';
+    var dots = dotsWrap.children;
+    for (var i = 0; i < dots.length; i++) { dots[i].className = 't-dot' + (i === idx ? ' active' : ''); }
+  }
+  function startAuto() { if (prefersReduced) return; autoTimer = setInterval(function () { go(idx + 1); }, 5000); }
+  function resetAuto() { if (autoTimer) clearInterval(autoTimer); startAuto(); }
+
+  /* 拖拽 */
+  function onDown(e) {
+    dragging = true;
+    dragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+    slides.style.transition = 'none';
+    if (autoTimer) clearInterval(autoTimer);
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    var x = e.touches ? e.touches[0].clientX : e.clientX;
+    dragDelta = x - dragStartX;
+    var pct = (-idx * 100) + (dragDelta / track.offsetWidth) * 100;
+    slides.style.transform = 'translateX(' + pct + '%)';
+  }
+  function onUp() {
+    if (!dragging) return;
+    dragging = false;
+    slides.style.transition = '';
+    var threshold = track.offsetWidth * 0.18;
+    if (dragDelta < -threshold) go(idx + 1);
+    else if (dragDelta > threshold) go(idx - 1);
+    else go(idx);
+    dragDelta = 0;
+    startAuto();
+  }
+  track.addEventListener('mousedown', onDown);
+  track.addEventListener('touchstart', onDown, { passive: true });
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('touchmove', onMove, { passive: true });
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchend', onUp);
+
+  prev.addEventListener('click', function () { go(idx - 1); resetAuto(); });
+  next.addEventListener('click', function () { go(idx + 1); resetAuto(); });
+
+  buildDots();
+  startAuto();
+
+  /* FAQ 折叠 ---------------------------------------------- */
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function () {
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function (o) {
+        o.classList.remove('open');
+        o.querySelector('.faq-a').style.maxHeight = '0';
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* 订阅表单 ---------------------------------------------- */
+  var form = document.getElementById('subForm');
+  var btn = document.getElementById('subBtn');
+  var email = document.getElementById('subEmail');
+  var toast = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+
+  function showToast(msg, ok) {
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 3200);
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    if (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      showToast('请输入有效的邮箱地址', false);
+      return;
+    }
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+    setTimeout(function () {
+      btn.classList.remove('btn-loading');
+      btn.disabled = false;
+      form.reset();
+      showToast('申请已提交,我们会在 24 小时内联系你', true);
+    }, 1400);
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSMS</title>
+    <script>
+      // 与落地页共享的主题键（dsms-theme）：CSS 变量在首帧生效，避免闪深色
+      try {
+        if (localStorage.getItem('dsms-theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #root:empty::after {
+        content: 'DSMS 监控大屏加载中…';
+        color: #64748b;
+        display: flex;
+        height: 100vh;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+{"code":"SUCCESS","message":"ok","data":[{"server_id":"srv-44b296029a71111b9264d002e44f36be","hostname":"e2e-node-01","status":"online","group_id":11,"cpu_usage":32.5,"mem_usage":48.2,"disk_usage":65.1,"load_status":"normal","last_beat_ts":1786510053,"task_id":"t-6"}],"request_id":"req-304b178a0994ba29258abd08"}

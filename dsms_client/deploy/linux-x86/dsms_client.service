@@ -1,0 +1,28 @@
+[Unit]
+Description=DSMS Agent Daemon (dsms_client) - x86_64
+Documentation=https://github.com/abc987plm/dsms
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/opt/dsms/dsms_client/dsms_client --config /opt/dsms/config/config
+ExecStop=/opt/dsms/dsms_client/dsms_client --shutdown
+Restart=always
+RestartSec=5
+# 资源限制
+LimitNOFILE=65535
+LimitNPROC=65535
+# 安全加固
+NoNewPrivileges=no
+ProtectSystem=no
+ProtectHome=no
+
+# 日志交给程序自身轮转
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

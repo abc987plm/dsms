@@ -1,0 +1,62 @@
+# DSMS 客户端默认配置文件模板 (Windows x86_64)
+# 部署时由 install.ps1 拷贝到 C:\ProgramData\dsms\config\config 并按实际环境修改
+
+[server]
+# 服务端地址（测试环境 HTTPS）
+host = "https://127.0.0.1:8080"
+api_base = "/api/v1"
+# 自定义 CA 证书路径（可选，自签场景建议安装到系统信任链）
+ca_cert = ""
+# 内网自签时跳过校验（生产建议改为 false 并配置 ca_cert）
+insecure = true
+
+[client]
+# server_id 由注册流程原子写入，不要手工编辑
+server_id = ""
+# register_id 注册中临时使用
+register_id = ""
+# 任务拉取地址
+task_url = "/client/task"
+# 任务拉取周期（秒）
+check_time = 30
+# 心跳上报周期（秒）
+heartbeat_interval = 60
+# 客户端版本
+client_version = "1.0.0"
+
+[resource]
+# 负载超阈值判定（%）
+cpu_high = 80
+cpu_low = 30
+mem_high = 85
+mem_low = 40
+disk_warn = 90
+# 超阈值连续确认次数（防抖）
+overload_confirm = 3
+# 恢复连续确认次数（防抖）
+recovery_confirm = 5
+# 采样间隔（秒）
+sample_interval = 15
+# 滑动均值窗口大小（采样个数，负载判定用短期均值，1=关闭均值）
+avg_window = 4
+
+[daemon]
+# 守护进程检查 worker 存活周期（秒）
+worker_check_interval = 10
+# worker 二进制路径
+worker_path = "C:\\ProgramData\\dsms\\bin\\dsms_worker.exe"
+# worker PID 文件
+pid_file = "C:\\ProgramData\\dsms\\run\\dsms_worker.pid"
+# 守护进程自身 PID 文件
+daemon_pid_file = "C:\\ProgramData\\dsms\\run\\dsms_client.pid"
+# IPC Named Pipe 路径
+socket_path = "\\\\.\\pipe\\dsms_client"
+# 任务进程目录
+task_process_dir = "C:\\ProgramData\\dsms\\tasks"
+
+[log]
+level = "info"
+dir = "C:\\ProgramData\\dsms\\logs"
+max_size_mb = 50
+max_files = 10
+retention_days = 30
