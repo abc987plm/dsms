@@ -46,11 +46,11 @@
 
 系统界面展示
 
-<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034414_457.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
+<img src="https://github.com/abc987plm/dsms/blob/master/doc/.screenshots/.tmp/ScreenShot_2026-12-02_034414_457.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
 
-<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034601_102.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
+<img src="https://github.com/abc987plm/dsms/blob/master/doc/.screenshots/.tmp/ScreenShot_2026-12-02_034601_102.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
 
-<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034634_305.png" alt="ScreenShot_2026-12-02_034634_305" style="zoom:50%;" />
+<img src="https://github.com/abc987plm/dsms/blob/master/doc/.screenshots/.tmp/ScreenShot_2026-12-02_034634_305.png" alt="ScreenShot_2026-12-02_034634_305" style="zoom:50%;" />
 
 DSMS 是一套面向大规模云服务器集群的分布式任务调度与资源管理平台，核心能力：
 
