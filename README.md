@@ -44,6 +44,14 @@
 
 ## 项目简介
 
+系统界面展示
+
+<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034414_457.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
+
+<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034601_102.png" alt="ScreenShot_2026-12-02_034414_457" style="zoom:50%;" />
+
+<img src="D:\script\dsms\.screenshots\.tmp\ScreenShot_2026-12-02_034634_305.png" alt="ScreenShot_2026-12-02_034634_305" style="zoom:50%;" />
+
 DSMS 是一套面向大规模云服务器集群的分布式任务调度与资源管理平台，核心能力：
 
 - **设备统一管理**：服务器自动注册、审批纳管、资产清单、在线状态、远程批量安装客户端
@@ -58,13 +66,13 @@ DSMS 是一套面向大规模云服务器集群的分布式任务调度与资源
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │                         管理端（浏览器）                            │
-│                     ┌──────────────────┐                          │
-│                     │  dsms-web (React) │  调度控制台 UI         │
-│                     └────────┬─────────┘                          │
+│                     ┌──────────────────┐                         │
+│                     │  dsms-web (React)│  调度控制台 UI            │
+│                     └────────┬─────────┘                         │
 └──────────────────────────────┼───────────────────────────────────┘
                                │ HTTPS / RESTful API
-                    ┌──────────▼───────────┐
-                    │   dsms-server (Go)     │  调度中心
+                    ┌──────────▼─────────────┐
+                    │   dsms_server (Go)     │  调度中心
                     │  Gin + JWT + RBAC      │
                     │  ┌──────┐ ┌────────┐   │
                     │  │MySQL │ │TDengine│   │  资产/任务业务数据 + 时序负载指标
@@ -72,16 +80,16 @@ DSMS 是一套面向大规模云服务器集群的分布式任务调度与资源
                     │  ┌──────┐              │
                     │  │Redis │  缓存 / 心跳 / 限流 │
                     │  └──────┘              │
-                    └──────────┬───────────┘
+                    └──────────┬─────────────┘
                                │ 客户端 API（注册 / 心跳 / 任务拉取）
               ┌────────────────┼────────────────┐
-              │                │                 │
-    ┌─────────▼──────┐ ┌──────▼───────┐ ┌──────▼───────┐
-    │   Windows 节点   │ │ Linux x86_64  │ │ Linux ARM64   │
-    │   任务资源池      │ │   任务资源池   │ │   任务资源池   │
-    │  dsms_client     │ │ dsms_client  │ │ dsms_client  │
-    │  (Rust + Go)    │ │ (Rust + Go)   │ │ (Rust + Go)  │
-    └────────────────┘ └──────────────┘ └──────────────┘
+              │                │                │
+    ┌─────────▼──────┐  ┌──────▼───────┐ ┌──────▼───────┐
+    │   Windows 节点  │ │ Linux x86_64  │ │ Linux ARM64  │
+    │   任务资源池     │ │   任务资源池   │  │   任务资源池  │
+    │  dsms_client   │ │ dsms_client  │  │ dsms_client  │
+    │  (Rust + Go)   │ │ (Rust + Go)  │  │ (Rust + Go)  │
+    └────────────────┘ └──────────────┘  └──────────────┘
 
     dsms_agent（Rust）— 资源占用模拟工具，用于调度策略的测试与演练
 ```
@@ -143,7 +151,7 @@ DSMS 是一套面向大规模云服务器集群的分布式任务调度与资源
 
 ```
 dsms/
-├── dsms-server/              调度中心（Go 后端）
+├── dsms_server/              调度中心（Go 后端）
 │   ├── cmd/server/           入口
 │   ├── internal/
 │   │   ├── controller/       控制器（admin 管理端 + client 客户端接入）
@@ -220,11 +228,26 @@ dsms/
 | TDengine | 3.x |
 | Redis | 6.0+ |
 
-### 1. 启动调度中心（后端）
+
+
+### 1. 启动调度控制台（前端）
 
 ```bash
-cd dsms-server
+cd dsms-web
 
+# 构建前端
+npm run build
+
+# 将前端运行包移动到后端统一编译打包
+mv dist/* ../dsms_server/web/login/
+```
+
+### 2.启动调度中心（后端）
+
+```bash
+cd dsms_server
+
+# 需提前安装好 MySQL / TDengine / Redis
 # 复制配置模板并修改
 cp configs/config.example.yaml configs/config.yaml
 # 编辑 config.yaml，填入 MySQL / TDengine / Redis 连接信息与 JWT 密钥
@@ -237,20 +260,11 @@ taos -s "USE dsms_metrics; SOURCE deployments/sql/tdengine_schema.sql"
 
 # 运行
 go run cmd/server/main.go
+# 或构建二进制运行文件
+CGO_ENABLED=1 GOOS=linux GOARCH=amd64   go build -ldflags '-s -w' -o build/dsms-server ./cmd/server/
 ```
 
 服务默认监听 `:8080`，Swagger 文档位于 `/swagger/index.html`。
-
-### 2. 启动调度控制台（前端）
-
-```bash
-cd dsms-web
-
-pnpm install
-pnpm dev
-```
-
-默认监听 `:5173`，API 请求通过 Vite proxy 转发到后端 `:8080`。
 
 ### 3. 构建节点客户端
 
@@ -286,7 +300,7 @@ export DSMS_DISK=50,60
 ### 调度中心生产部署（Linux 服务器）
 
 ```bash
-cd dsms-server/deployments/scripts
+cd dsms_server/deployments/scripts
 
 # 安装
 sudo bash install.sh
